@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#061326" />
+  <meta name="description" content="World Builder (Sunday) — Infinite persistent multiplayer browser strategy game. Claim territory, forge brick castles, and command autonomous armies." />
+  <title>World Builder · Sunday</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css?v=1" />
+</head>
+<body>
+  <main id="viewport" class="viewport">
+    <canvas id="world-canvas" aria-label="World Builder infinite tactical map"></canvas>
+
+    <!-- Top-left live player HUD (shown once signed in) -->
+    <div id="hud-top-left" class="hud-top-left hidden">
+      <div class="hud-pill-row">
+        <button id="btn-home-player" class="hud-player-pill" title="Snap camera to your central base (H)">
+          <span id="hud-player-dot" class="faction-dot"></span>
+          <span id="hud-player-name" class="hud-player-name"></span>
+        </button>
+
+        <button id="btn-leaderboard" class="hud-online-pill" aria-expanded="false" title="View active empires">
+          <span id="hud-conn-dot" class="conn-dot online"></span>
+          <span id="hud-online-count">0 ONLINE</span>
+          <span class="pill-caret">▾</span>
+        </button>
+
+        <button id="btn-sound" class="hud-icon-btn" title="Toggle sound effects" aria-label="Toggle sound effects">
+          <svg id="icon-sound-on" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3,7.5 7,7.5 11.5,4 11.5,16 7,12.5 3,12.5" fill="currentColor" stroke="none" />
+            <path d="M14 7.2a4.2 4.2 0 0 1 0 5.6" />
+            <path d="M16.2 5a7.2 7.2 0 0 1 0 10" />
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3,7.5 7,7.5 11.5,4 11.5,16 7,12.5 3,12.5" fill="currentColor" stroke="none" />
+            <line x1="14" y1="7" x2="18" y2="13" />
+            <line x1="18" y1="7" x2="14" y2="13" />
+          </svg>
+        </button>
+
+        <button id="btn-leave" class="hud-icon-btn" title="Return to sign-in screen" aria-label="Sign out">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 4H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" />
+            <polyline points="12,6.5 16,10 12,13.5" />
+            <line x1="16" y1="10" x2="7.5" y2="10" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Collapsible Empires Leaderboard -->
+      <section id="leaderboard-panel" class="leaderboard-panel hidden" aria-label="Active Empires">
+        <div class="leaderboard-header">
+          <span>EMPIRES ON SERVER</span>
+          <span id="leaderboard-sub" class="leaderboard-sub">0 ACTIVE</span>
+        </div>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+      </section>
+    </div>
+
+    <!-- Active placement mode pill -->
+    <div id="placement-pill" class="placement-pill hidden">
+      <span id="placement-label">OUTPOST</span>
+      <span id="placement-cost" class="placement-cost">
+        <img src="/assets/star.svg" alt="" class="inline-star" />
+        <span id="placement-cost-val">5</span>
+      </span>
+      <button id="placement-cancel" class="placement-cancel" aria-label="Cancel placement">×</button>
+    </div>
+
+    <!-- Contextual upgrade / intel pill -->
+    <div id="upgrade-pill" class="upgrade-pill hidden"></div>
+
+    <!-- Fallen empire respawn banner -->
+    <div id="fallen-banner" class="fallen-banner hidden">
+      <div class="fallen-text">
+        <span class="fallen-title">YOUR EMPIRE FELL</span>
+        <span class="fallen-sub">Claim a fresh central outpost on the open frontier</span>
+      </div>
+      <button id="btn-respawn" class="respawn-btn">RESPAWN BASE</button>
+    </div>
+
+    <!-- Pull-out right-hand Build Side Panel -->
+    <aside id="shop-drawer" class="shop-drawer hidden" aria-label="Build Menu">
+      <button id="shop-handle" class="shop-handle" aria-label="Toggle build panel">
+        <span class="handle-grip"></span>
+        <span class="handle-chevron">‹</span>
+      </button>
+
+      <div class="shop-body">
+        <div class="shop-header">
+          <span class="shop-title">BUILD</span>
+          <span class="shop-balance">
+            <img src="/assets/star.svg" alt="" class="inline-star" />
+            <span id="shop-stars">10</span>
+          </span>
+        </div>
+
+        <div class="shop-items">
+          <button class="shop-item" data-item="outpost">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="22" height="22">
+                <polygon points="14,5 5,22 14,22" fill="#e2eeff" />
+                <polygon points="14,5 14,22 23,22" fill="#95b4de" />
+                <polygon points="14,13 11.2,22 16.8,22" fill="#0a1930" />
+                <circle cx="14" cy="19.5" r="1.4" fill="#ffd98a" />
+                <line x1="14" y1="5" x2="14" y2="1.2" stroke="#cfe4ff" stroke-width="1.1" />
+                <polygon class="svg-accent" points="14,1.2 19,2.8 14,4.4" fill="#5ab4ff" />
+              </svg>
+            </span>
+            <span class="item-info">
+              <span class="item-name">OUTPOST <kbd class="key-badge">1</kbd></span>
+              <span class="item-sub">1×1 · -1s ★</span>
+            </span>
+            <span class="item-cost">
+              <img src="/assets/star.svg" alt="" class="inline-star" />
+              <span>5</span>
+            </span>
+          </button>
+
+          <button class="shop-item" data-item="fort">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="22" height="22">
+                <rect x="4" y="6" width="20" height="18" fill="#1b3c68" stroke="#9ec0e8" stroke-width="1.6" />
+                <rect x="3" y="4" width="6" height="6" fill="#dceaff" />
+                <rect x="19" y="4" width="6" height="6" fill="#95b4de" />
+                <rect x="3" y="19" width="6" height="6" fill="#95b4de" />
+                <rect x="19" y="19" width="6" height="6" fill="#7c9ec9" />
+                <rect x="10" y="10" width="8" height="9" fill="#c9e0fa" />
+                <rect x="12.5" y="15" width="3" height="4" fill="#0a1930" />
+                <line x1="14" y1="10" x2="14" y2="3" stroke="#e2eeff" stroke-width="1" />
+                <polygon class="svg-accent" points="14,3 18.5,4.6 14,6.2" fill="#5ab4ff" />
+              </svg>
+            </span>
+            <span class="item-info">
+              <span class="item-name">FORT <kbd class="key-badge">2</kbd></span>
+              <span class="item-sub">2×2 · -6s ★</span>
+            </span>
+            <span class="item-cost">
+              <img src="/assets/star.svg" alt="" class="inline-star" />
+              <span>20</span>
+            </span>
+          </button>
+
+          <button class="shop-item" data-item="castle">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="22" height="22">
+                <rect x="3" y="10" width="22" height="15" fill="#b4cce8" />
+                <rect x="14" y="10" width="11" height="15" fill="#89a8d0" />
+                <rect x="3" y="7" width="3.5" height="3.5" fill="#dceaff" />
+                <rect x="8.5" y="7" width="3.5" height="3.5" fill="#dceaff" />
+                <rect x="16" y="7" width="3.5" height="3.5" fill="#a2bfe2" />
+                <rect x="21.5" y="7" width="3.5" height="3.5" fill="#89a8d0" />
+                <rect x="9.5" y="4" width="9" height="8" fill="#dceaff" />
+                <rect x="14" y="4" width="4.5" height="8" fill="#9fbce0" />
+                <rect x="9.5" y="2" width="2.2" height="2.2" fill="#f0f7ff" />
+                <rect x="12.9" y="2" width="2.2" height="2.2" fill="#f0f7ff" />
+                <rect x="16.3" y="2" width="2.2" height="2.2" fill="#b4cce8" />
+                <line x1="3" y1="14" x2="25" y2="14" stroke="#0b1f3a" stroke-opacity="0.35" stroke-width="0.9" />
+                <line x1="3" y1="18" x2="25" y2="18" stroke="#0b1f3a" stroke-opacity="0.35" stroke-width="0.9" />
+                <line x1="3" y1="22" x2="25" y2="22" stroke="#0b1f3a" stroke-opacity="0.35" stroke-width="0.9" />
+                <path d="M11 25 L11 19 A3 3 0 0 1 17 19 L17 25 Z" fill="#07152a" />
+                <rect x="12.5" y="6.2" width="3" height="2.5" fill="#ffd98a" />
+              </svg>
+            </span>
+            <span class="item-info">
+              <span class="item-name">CASTLE <kbd class="key-badge">3</kbd></span>
+              <span class="item-sub">3×3 · +Cavalry</span>
+            </span>
+            <span class="item-cost">
+              <img src="/assets/star.svg" alt="" class="inline-star" />
+              <span>45</span>
+            </span>
+          </button>
+
+          <button class="shop-item" data-item="troop">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="22" height="22">
+                <circle cx="14" cy="7.5" r="3.2" fill="#e2eeff" />
+                <path class="svg-accent" d="M11 6.6 Q14 3.5 17 6.6 Z" fill="#5ab4ff" />
+                <path d="M9.5 19 L10.8 12.2 L17.2 12.2 L18.5 19 Z" fill="#c8dffb" />
+                <path d="M14 12.2 L17.2 12.2 L18.5 19 L14 19 Z" fill="#89addb" />
+                <line x1="12" y1="19" x2="11.2" y2="24.5" stroke="#cfe4ff" stroke-width="2" stroke-linecap="round" />
+                <line x1="16" y1="19" x2="16.8" y2="24.5" stroke="#95b4de" stroke-width="2" stroke-linecap="round" />
+                <line x1="20.5" y1="6" x2="20.5" y2="23" stroke="#9ecaff" stroke-width="1.3" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="item-info">
+              <span class="item-name">TROOP <kbd class="key-badge">4</kbd></span>
+              <span class="item-sub">Free-roam AI</span>
+            </span>
+            <span class="item-cost">
+              <img src="/assets/star.svg" alt="" class="inline-star" />
+              <span>1</span>
+            </span>
+          </button>
+
+          <button class="shop-item" data-item="cavalry" id="btn-shop-cavalry">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="22" height="22">
+                <path d="M6 17 L18 15 L22 10.5 L24.5 11.5 L21.5 16.5 L19 19 L8 19 Z" fill="#9ebce4" />
+                <line x1="8.5" y1="19" x2="6.5" y2="24.5" stroke="#8aaad6" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="17.5" y1="18.5" x2="20" y2="24.5" stroke="#cfe4ff" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="13.5" cy="7.5" r="2.6" fill="#f0f7ff" />
+                <path class="svg-accent" d="M11 6.8 Q13.5 4 16 6.8 Z" fill="#5ab4ff" />
+                <polygon points="10.8,10.5 16.2,10.5 15.5,16.5 11.5,16.5" fill="#e2eeff" />
+                <line x1="13" y1="12.5" x2="26" y2="8.5" stroke="#ffe484" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="item-info">
+              <span class="item-name">CAVALRY <kbd class="key-badge">5</kbd></span>
+              <span id="cavalry-sub" class="item-sub">Needs Castle</span>
+            </span>
+            <span class="item-cost">
+              <img src="/assets/star.svg" alt="" class="inline-star" />
+              <span>3</span>
+            </span>
+          </button>
+        </div>
+
+        <div id="shop-hint" class="shop-hint">1 ★ every 30s</div>
+        <div class="shop-kbd-hint">2×2 Outposts → Fort · 3×3 → Castle</div>
+      </div>
+    </aside>
+
+    <!-- .io-Style Username Sign-In Overlay -->
+    <section id="join-overlay" class="join-overlay" aria-label="Sign in to World Builder">
+      <div class="join-card">
+        <div class="join-brand">
+          <div class="join-emblem" aria-hidden="true">
+            <svg viewBox="0 0 44 44" width="38" height="38">
+              <rect x="5" y="16" width="34" height="22" fill="#b4cce8" />
+              <rect x="22" y="16" width="17" height="22" fill="#89a8d0" />
+              <rect x="5" y="11" width="5.5" height="5" fill="#dceaff" />
+              <rect x="14" y="11" width="5.5" height="5" fill="#dceaff" />
+              <rect x="24.5" y="11" width="5.5" height="5" fill="#a2bfe2" />
+              <rect x="33.5" y="11" width="5.5" height="5" fill="#89a8d0" />
+              <rect x="14" y="7" width="16" height="10" fill="#dceaff" />
+              <rect x="22" y="7" width="8" height="10" fill="#9fbce0" />
+              <path d="M17.5 38 L17.5 29 A4.5 4.5 0 0 1 26.5 29 L26.5 38 Z" fill="#061326" />
+              <line x1="22" y1="7" x2="22" y2="1" stroke="#fff5d6" stroke-width="1.6" />
+              <polygon points="22,1 30,3.6 22,6.2" fill="#f2b844" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="join-title">WORLD BUILDER</h1>
+            <p class="join-subtitle">SUNDAY · INFINITE FRONTIER</p>
+          </div>
+        </div>
+
+        <div class="join-status-pill">
+          <span id="join-conn-dot" class="conn-dot connecting"></span>
+          <span id="join-server-status">CONNECTING TO SERVER...</span>
+        </div>
+
+        <form id="join-form" class="join-form" autocomplete="off">
+          <label class="join-label" for="username-input">CHOOSE USERNAME</label>
+          <input
+            id="username-input"
+            class="join-input"
+            type="text"
+            maxlength="18"
+            placeholder="Enter username..."
+            spellcheck="false"
+            autocomplete="off"
+            required
+          />
+
+          <div class="color-picker-block">
+            <span class="join-label">BANNER COLOR</span>
+            <div id="color-swatches" class="color-swatches" role="radiogroup" aria-label="Banner color"></div>
+          </div>
+
+          <div id="join-error" class="join-error hidden" role="alert"></div>
+
+          <button id="btn-play" type="submit" class="join-play-btn">
+            <span>PLAY</span>
+          </button>
+        </form>
+
+        <p class="join-note">
+          Live player-only server — no bots or AI rivals. Your central outpost, fort, or castle always displays your username.
+        </p>
+
+        <div class="join-controls-bar">
+          <span>Drag / WASD Pan</span>
+          <span>·</span>
+          <span>Scroll Zoom</span>
+          <span>·</span>
+          <span>1–5 Build</span>
+          <span>·</span>
+          <span>H Home</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/js/main.js?v=1"></script>
+</body>
+</html>
