@@ -7,7 +7,7 @@ const SECURITY_HEADERS = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
 
-const GLOBAL_ROOM_NAME = "sunday-global-world-v1";
+const GLOBAL_ROOM_NAME = "sunday-world-verify";
 
 export default {
   async fetch(request, env) {
