@@ -29,7 +29,7 @@ Full-screen, instant-play persistent multiplayer browser strategy game running o
 
 ## Architecture
 
-- `src/index.js` — Cloudflare Worker entrypoint serving the browser client, static assets, `/health`, `/api/status`, and upgrading `/ws` to the authoritative `WorldRoom` Durable Object.
-- `src/world-room.js` — SQLite-backed Durable Object (`WorldRoom`) with WebSocket Hibernation and self-rescheduling alarms (10 Hz active combat, ~2 Hz peaceful building, full zero-CPU hibernation when no players are connected).
+- `src/index.js` — Cloudflare Worker entrypoint serving `/health`, `/api/status`, upgrading `/ws` to the authoritative `WorldRoom` Durable Object, and delegating frontend assets to Workers Static Assets (`env.ASSETS`).
+- `src/world-room.js` & `src/simulation.js` — SQLite-backed Durable Object (`WorldRoom`) with WebSocket Hibernation, spatial-hashed autonomous army AI, organic metaball territory evaluation, and self-rescheduling alarms (10 Hz active combat, ~2 Hz peaceful building, full zero-CPU hibernation when no players are connected).
 - `src/shared.js` — Shared economy constants, color palettes, metaball influence formulas, and validation helpers.
-- `client/app.js` / `src/client-*.js` — High-DPI Canvas 2D full-screen browser client with 60 FPS unit interpolation, cached metaball territory geometry, and Web Audio procedural sound effects.
+- `public/` — Static full-screen browser client (`index.html`, `styles.css`, `assets/star.svg`, `favicon.svg`, and ES modules `js/config.js`, `js/territory.js`, `js/render.js`, `js/main.js`).

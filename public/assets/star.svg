@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="starBody" x1="14" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE484"/>
+      <stop offset="55%" stop-color="#F4BC3A"/>
+      <stop offset="100%" stop-color="#DC991E"/>
+    </linearGradient>
+    <clipPath id="starClip">
+      <polygon points="32,6 39.05,23.29 57.68,24.66 43.41,36.71 47.87,54.84 32,45 16.13,54.84 20.59,36.71 6.32,24.66 24.95,23.29"/>
+    </clipPath>
+  </defs>
+  <polygon
+    points="32,6 39.05,23.29 57.68,24.66 43.41,36.71 47.87,54.84 32,45 16.13,54.84 20.59,36.71 6.32,24.66 24.95,23.29"
+    fill="url(#starBody)"
+  />
+  <g clip-path="url(#starClip)">
+    <polygon points="32,6 32,33 24.95,23.29" fill="#FFFFFF" opacity="0.24"/>
+    <polygon points="6.32,24.66 32,33 24.95,23.29" fill="#FFFFFF" opacity="0.14"/>
+    <polygon points="16.13,54.84 32,33 20.59,36.71" fill="#FFFFFF" opacity="0.08"/>
+    <polygon points="57.68,24.66 32,33 43.41,36.71" fill="#7A4400" opacity="0.14"/>
+    <polygon points="47.87,54.84 32,33 43.41,36.71" fill="#7A4400" opacity="0.18"/>
+    <polygon points="47.87,54.84 32,33 32,45" fill="#7A4400" opacity="0.1"/>
+    <polygon points="10,6 28,6 4,42 -6,34" fill="#FFFFFF" opacity="0.14"/>
+  </g>
+  <polygon
+    points="32,6 39.05,23.29 57.68,24.66 43.41,36.71 47.87,54.84 32,45 16.13,54.84 20.59,36.71 6.32,24.66 24.95,23.29"
+    stroke="#FFF0B0"
+    stroke-opacity="0.55"
+    stroke-width="1.4"
+    stroke-linejoin="round"
+  />
+</svg>

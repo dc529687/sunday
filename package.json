@@ -1,0 +1,11 @@
+{
+  "name": "sunday",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "World Builder (Sunday) — Full-screen live multiplayer browser strategy game on Cloudflare Workers & Durable Objects.",
+  "scripts": {
+    "dev": "cf dev",
+    "deploy": "cf deploy"
+  }
+}
